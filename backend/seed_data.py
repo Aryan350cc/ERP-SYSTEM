@@ -1,6 +1,6 @@
 """Seed database with demo data"""
 import os
-from datetime import datetime, date
+from datetime import datetime, date, time
 from app import create_app, db
 from app.models.user import User, RoleEnum
 from app.models.student import Student
@@ -95,8 +95,8 @@ def seed_data():
             subject_id=subject_python.id,
             batch='2024-2025',
             day_of_week=DayOfWeek.MONDAY,
-            start_time='09:00:00',
-            end_time='10:30:00',
+            start_time=time(9, 0, 0),
+            end_time=time(10, 30, 0),
             room_no='A101'
         )
         db.session.add(timetable)

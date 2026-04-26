@@ -1,26 +1,52 @@
 import { createContext, useContext, useState } from 'react'
+import apiClient from '../api/client'
 
 // ✅ Export the context itself
 export const AuthContext = createContext(null)
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null)
-  const [token, setToken] = useState(localStorage.getItem('token') || null)
+  const [user, setUser] = useState(() => {
+    const stored = localStorage.getItem('user')
+    return stored ? JSON.parse(stored) : null
+  })
+  const [token, setToken] = useState(localStorage.getItem('access_token') || null)
+  const [loading, setLoading] = useState(false)
 
-  const login = (userData, authToken) => {
-    setUser(userData)
-    setToken(authToken)
-    localStorage.setItem('token', authToken)
+  const login = async (email, password) => {
+    setLoading(true)
+    try {
+      const response = await apiClient.post('/auth/login', {
+        email,
+        password,
+      })
+
+      if (response.data.success) {
+        const { access_token, user: userData } = response.data.data
+        setUser(userData)
+        setToken(access_token)
+        localStorage.setItem('access_token', access_token)
+        localStorage.setItem('user', JSON.stringify(userData))
+        return userData
+      } else {
+        throw new Error(response.data.message || 'Login failed')
+      }
+    } catch (error) {
+      const message = error.response?.data?.message || error.message || 'Login failed'
+      throw new Error(message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const logout = () => {
     setUser(null)
     setToken(null)
-    localStorage.removeItem('token')
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('user')
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
       {children}
     </AuthContext.Provider>
   )

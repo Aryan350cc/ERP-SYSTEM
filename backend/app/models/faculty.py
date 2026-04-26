@@ -19,7 +19,7 @@ class Faculty(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
-    department = db.relationship('Department', backref='faculty_members')
+    department = db.relationship('Department', backref='faculty_members', foreign_keys='Faculty.department_id')
     subjects = db.relationship('Subject', backref='faculty', cascade='all, delete-orphan')
     
     def to_dict(self, include_user=True):

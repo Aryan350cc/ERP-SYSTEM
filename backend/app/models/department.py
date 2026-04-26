@@ -15,6 +15,7 @@ class Department(db.Model):
     
     # Relationships
     courses = db.relationship('Course', backref='department', cascade='all, delete-orphan')
+    hod = db.relationship('Faculty', foreign_keys=[hod_id], primaryjoin="Department.hod_id==Faculty.id")
     
     def to_dict(self):
         """Convert to dictionary"""
